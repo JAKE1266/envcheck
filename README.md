@@ -1,0 +1,98 @@
+# envcheck
+
+> 零依赖的 `.env` 环境变量文件校验:重复键、空值、命名规范、必填键、
+> 与当前环境比对——部署前先把配置问题找出来。
+
+![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![Tests](https://img.shields.io/badge/tests-23%20passing-success)
+
+## ✨ 特性
+
+- 📖 **健壮解析**:`KEY=VALUE`、整行/行内注释、成对单双引号(引号内 `#` 不误判)、
+  `export` 前缀;解析错误带行号
+- 🚨 **四类检查**:重复键(含行号)/ 空值 / 命名规范(大写+数字+下划线)/ 缺失必填键
+- 🌍 **环境比对**:`--compare` 报告「文件里有、当前环境没设置」的键
+- 🚦 **明确结论**:`ok` 只看硬性问题,空值等提示单独列出;退出码 `0`/`1`
+- 📤 **`--json`** 结构化报告;23 个单元测试;三系统 × 三 Python 版本 CI
+
+## 📦 安装
+
+```bash
+git clone https://github.com/JAKE1266/envcheck.git
+cd envcheck
+python -m envcheck --help      # 克隆即用
+
+pip install .                  # 或安装为命令(获得 envcheck 命令)
+```
+
+## 🚀 快速上手
+
+```bash
+envcheck .env                              # 完整审计
+envcheck .env --require DB_HOST --require API_KEY
+envcheck .env --compare                    # 与当前进程环境比对
+envcheck .env --json                       # CI 里结构化消费
+```
+
+### 效果预览
+
+```
+[!!] 审计发现问题:
+  重复键:
+    DB_HOST  出现在行 2, 10
+  命名不规范(建议大写字母+数字+下划线):
+    lower_bad(行 8)
+    BAD-NAME(行 9)
+  缺少必填键:SECRET_TOKEN
+  空值键(提示):EMPTY
+```
+
+## ❓ 常见问题
+
+**Q: 空值算错误吗?**
+不算——空值常常是有意的占位,单独列为提示;重复键/命名问题/缺失必填键才算硬性问题。
+
+**Q: `--compare` 比的是什么?**
+只比对「键是否存在」于当前进程环境,不比较值(值可能是密钥,不宜打印差异)。
+
+**Q: 引号里的 `#` 会被当注释吗?**
+不会。`KEY="s3cret # 注释"` 完整保留;未加引号的值中 ` # ` 之后才算注释。
+
+**Q: 想发布到 PyPI?**
+`envcheck` 是占位名,发布前请在 `pyproject.toml` 换一个未被占用的名字。
+
+## 📁 项目结构
+
+```
+envcheck/
+├── .github/workflows/ci.yml   # CI:三系统 × Python 3.9-3.13(通过/失败双冒烟)
+├── src/envcheck/
+│   ├── core/
+│   │   ├── parse.py           # .env 解析(引号/注释/export)
+│   │   └── audit.py           # 审计纯函数
+│   └── cli.py                 # 命令行入口
+├── tests/                     # 23 个单元测试
+└── pyproject.toml
+```
+
+## 🧪 开发与测试
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+## 🗺 路线图
+
+- [ ] `--output-template` 生成 `.env.example`
+- [ ] 值类型推断与格式提示(URL/端口/布尔)
+- [ ] 多文件合并审计
+
+## 📄 许可证
+
+[MIT](LICENSE) —— 可自由使用、修改与分发。
+
+---
+
+*同系列项目:[PyToolBox](https://github.com/JAKE1266/py-toolbox) · [CashBook](https://github.com/JAKE1266/cashbook) · [gitdash](https://github.com/JAKE1266/gitdash) · [DevBox](https://github.com/JAKE1266/devbox) · [csvq](https://github.com/JAKE1266/csvq) · [cjktable](https://github.com/JAKE1266/cjktable) · [duviz](https://github.com/JAKE1266/duviz) · [httpoke](https://github.com/JAKE1266/httpoke) · [mdown](https://github.com/JAKE1266/mdown) · [msite](https://github.com/JAKE1266/msite) · [crony](https://github.com/JAKE1266/crony) · [pomo](https://github.com/JAKE1266/pomo) · [termplot](https://github.com/JAKE1266/termplot) · [filewatch](https://github.com/JAKE1266/filewatch) · [packpeek](https://github.com/JAKE1266/packpeek) · [statline](https://github.com/JAKE1266/statline) · [difftool](https://github.com/JAKE1266/difftool) · [wordfreq](https://github.com/JAKE1266/wordfreq) · [hexview](https://github.com/JAKE1266/hexview) · [quicktodo](https://github.com/JAKE1266/quicktodo)*
