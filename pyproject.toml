@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "envcheck"
-version = "1.0.0"
+version = "1.0.1"
 description = "envcheck —— 零依赖的 .env 环境变量文件校验命令行工具:重复键/空值/命名规范/必填键/与当前环境比对"
 readme = "README.md"
 requires-python = ">=3.9"

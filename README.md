@@ -6,25 +6,25 @@
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Tests](https://img.shields.io/badge/tests-23%20passing-success)
+![Tests](https://img.shields.io/badge/tests-29%20passing-success)
 
 ## ✨ 特性
 
-- 📖 **健壮解析**:`KEY=VALUE`、整行/行内注释、成对单双引号(引号内 `#` 不误判)、
-  `export` 前缀;解析错误带行号
+- 📖 **健壮解析**:`KEY=VALUE`、整行/行内注释、成对单双引号、引号内 `#`、
+  引号后的尾随注释、转义引号与 `export` 前缀;未闭合引号和多余内容报错带行号
 - 🚨 **四类检查**:重复键(含行号)/ 空值 / 命名规范(大写+数字+下划线)/ 缺失必填键
 - 🌍 **环境比对**:`--compare` 报告「文件里有、当前环境没设置」的键
 - 🚦 **明确结论**:`ok` 只看硬性问题,空值等提示单独列出;退出码 `0`/`1`
-- 📤 **`--json`** 结构化报告;23 个单元测试;三系统 × 三 Python 版本 CI
+- 📤 **`--json`** 结构化报告;29 个单元测试;三系统 × 三 Python 版本真实 wheel CI
 
 ## 📦 安装
 
 ```bash
-git clone https://github.com/JAKE1266/envcheck.git
-cd envcheck
-python -m envcheck --help      # 克隆即用
+python -m pip install .     # 安装为命令(获得 envcheck 命令)
+envcheck --help
 
-pip install .                  # 或安装为命令(获得 envcheck 命令)
+# 源码运行
+PYTHONPATH=src python -m envcheck --help
 ```
 
 ## 🚀 快速上手
@@ -58,7 +58,7 @@ envcheck .env --json                       # CI 里结构化消费
 只比对「键是否存在」于当前进程环境,不比较值(值可能是密钥,不宜打印差异)。
 
 **Q: 引号里的 `#` 会被当注释吗?**
-不会。`KEY="s3cret # 注释"` 完整保留;未加引号的值中 ` # ` 之后才算注释。
+不会。`KEY="s3cret # 注释"` 完整保留;引号结束后可写 ` # 注释`。未闭合引号或引号后的多余内容会报错。
 
 **Q: 想发布到 PyPI?**
 `envcheck` 是占位名,发布前请在 `pyproject.toml` 换一个未被占用的名字。
@@ -67,13 +67,13 @@ envcheck .env --json                       # CI 里结构化消费
 
 ```
 envcheck/
-├── .github/workflows/ci.yml   # CI:三系统 × Python 3.9-3.13(通过/失败双冒烟)
+├── .github/workflows/ci.yml   # CI:真实 wheel 离线安装,三系统 × Python 3.9/3.11/3.13
 ├── src/envcheck/
 │   ├── core/
 │   │   ├── parse.py           # .env 解析(引号/注释/export)
 │   │   └── audit.py           # 审计纯函数
 │   └── cli.py                 # 命令行入口
-├── tests/                     # 23 个单元测试
+├── tests/                     # 29 个单元测试与已安装冒烟
 └── pyproject.toml
 ```
 

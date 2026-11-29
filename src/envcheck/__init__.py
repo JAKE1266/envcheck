@@ -11,6 +11,6 @@
 from envcheck.core.audit import audit
 from envcheck.core.parse import parse_env, read_env_file
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = ["audit", "parse_env", "read_env_file", "__version__"]

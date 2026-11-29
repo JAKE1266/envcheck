@@ -32,6 +32,20 @@ def _strip_inline_comment(value: str) -> str:
     return value
 
 
+def _parse_quoted_value(value: str, line_no: int) -> str:
+    quote = value[0]
+    escaped = False
+    for index in range(1, len(value)):
+        char = value[index]
+        if char == quote and not escaped:
+            remainder = value[index + 1:].strip()
+            if remainder and not remainder.startswith("#"):
+                raise ValueError(f"第 {line_no} 行引号值后存在多余内容")
+            return value[1:index]
+        escaped = not escaped if char == "\\" else False
+    raise ValueError(f"第 {line_no} 行引号值未闭合")
+
+
 def parse_env(text: str) -> list:
     """把 .env 文本解析为 :class:`EnvEntry` 列表(保持出现顺序)。"""
     if not isinstance(text, str):
@@ -50,11 +64,12 @@ def parse_env(text: str) -> list:
         if not key:
             raise ValueError(f"第 {line_no} 行缺少键名:{raw!r}")
         value = value.strip()
-        quoted = len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'"
-        if quoted:
-            value = value[1:-1]
+        if value.startswith(("'", '"')):
+            value = _parse_quoted_value(value, line_no)
+            quoted = True
         else:
             value = _strip_inline_comment(value).strip()
+            quoted = False
         entries.append(EnvEntry(key=key, value=value, line=line_no, quoted=quoted))
     return entries
 

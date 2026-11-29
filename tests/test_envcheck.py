@@ -4,6 +4,8 @@ import contextlib
 import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -53,6 +55,27 @@ class ParseTest(unittest.TestCase):
         self.assertTrue(entries["DB_PASSWORD"].quoted)
         self.assertEqual(entries["API_KEY"].value, "abc")
         self.assertTrue(entries["API_KEY"].quoted)
+
+    def test_quoted_values_with_trailing_comments(self):
+        entries = parse_env('A="x # y" # comment\nB=\'z\'\t# comment\n')
+        self.assertEqual([(e.key, e.value, e.quoted) for e in entries],
+                         [("A", "x # y", True), ("B", "z", True)])
+
+    def test_escaped_quotes_do_not_close_value(self):
+        entry = parse_env(r'PASSWORD="say \"hello\" # still value" # comment')[0]
+        self.assertEqual(entry.value, r'say \"hello\" # still value')
+        self.assertTrue(entry.quoted)
+
+    def test_unclosed_quotes_raise(self):
+        cases = [('A="unterminated', 1), ("A=1\nB='unterminated", 2)]
+        for text, line in cases:
+            with self.subTest(text=text):
+                with self.assertRaisesRegex(ValueError, f"第 {line} 行引号值未闭合"):
+                    parse_env(text)
+
+    def test_trailing_junk_after_quote_raises(self):
+        with self.assertRaisesRegex(ValueError, "第 1 行引号值后存在多余内容"):
+            parse_env('A="x" junk')
 
     def test_inline_comment_stripped_when_unquoted(self):
         entry = next(e for e in parse_env(SAMPLE) if e.key == "DEBUG")
@@ -198,6 +221,25 @@ class CliTest(unittest.TestCase):
         code, _, err = self.run_cli(str(bad))
         self.assertEqual(code, 1)
         self.assertIn("KEY=VALUE", err)
+
+    def test_unclosed_quote(self):
+        bad = self.dir / "unclosed.env"
+        bad.write_text('DB_HOST="unterminated\n', encoding="utf-8")
+        code, out, err = self.run_cli(str(bad), "--json")
+        self.assertEqual(code, 1)
+        self.assertEqual(out, "")
+        self.assertIn("引号值未闭合", err)
+
+    def test_help_under_cp1252_strict(self):
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = "cp1252:strict"
+        env["PYTHONUTF8"] = "0"
+        result = subprocess.run(
+            [sys.executable, "-m", "envcheck", "--help"],
+            env=env, capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("环境变量文件校验", result.stdout)
 
 
 if __name__ == "__main__":
