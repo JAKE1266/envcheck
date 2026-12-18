@@ -1,3 +1,5 @@
+> **已并入 [pykit](https://github.com/JAKE1266/pykit)，请使用 pykit envcheck** — 本仓库保留为历史参考。
+
 # envcheck
 
 > 零依赖的 `.env` 环境变量文件校验:重复键、空值、命名规范、必填键、
